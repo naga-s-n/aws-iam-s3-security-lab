@@ -1,0 +1,10 @@
+
+stages:
+  - test
+
+markdown-check:
+  stage: test
+  image: node:22
+  script:
+    - echo "Starting Markdown validation..."
+    - npx --yes markdownlint-cli2 "**/*.md" "#node_modules"
