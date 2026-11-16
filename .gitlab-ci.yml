@@ -8,6 +8,12 @@ markdown-check:
   variables:
     npm_config_cache: "$CI_PROJECT_DIR/.npm"
 
+    cache:
+    key: markdown-tools-cache
+    paths:
+      - .npm/
+    policy: pull-push  
+
   script:
     - echo "Starting Markdown validation..."
     - npx --yes markdownlint-cli2 "**/*.md" "#node_modules" "#.npm"
