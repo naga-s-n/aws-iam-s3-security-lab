@@ -4,16 +4,13 @@ stages:
 markdown-check:
   stage: test
   image: node:22
-  
   variables:
     npm_config_cache: "$CI_PROJECT_DIR/.npm"
-
-    cache:
+  cache:
     key: markdown-tools-cache
     paths:
       - .npm/
-    policy: pull-push  
-
+    policy: pull-push
   script:
     - echo "Starting Markdown validation..."
     - npx --yes markdownlint-cli2 "**/*.md" "#node_modules" "#.npm"
