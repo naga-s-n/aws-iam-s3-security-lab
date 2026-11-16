@@ -8,3 +8,14 @@ markdown-check:
     - echo "Starting Markdown validation..."
     - npx --yes markdownlint-cli2 "**/*.md" "#node_modules"
     - echo "$LEARNING_MESSAGE"
+
+create-report:
+  stage: test
+  script:
+    - mkdir -p reports
+    - echo "My first GitLab CI artifact!" > reports/learning-report.txt
+    - echo "Report generated successfully."
+  artifacts:
+    paths:
+      - reports/learning-report.txt
+    expire_in: 1 week
