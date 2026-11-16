@@ -10,7 +10,7 @@ markdown-check:
 
   script:
     - echo "Starting Markdown validation..."
-    - npx --yes markdownlint-cli2 "**/*.md" "#node_modules"
+    - npx --yes markdownlint-cli2 "**/*.md" "#node_modules" "#.npm"
     - echo "$LEARNING_MESSAGE"
 
 create-report:
