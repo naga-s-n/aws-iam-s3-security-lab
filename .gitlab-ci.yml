@@ -33,3 +33,11 @@ main-branch-check:
     - echo "This job runs only on the main branch!"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
+
+documentation-check:
+  stage: test
+  script:
+    - echo "Documentation files have changed!"
+  rules:
+    - changes:
+        - "docs/**/*" 
