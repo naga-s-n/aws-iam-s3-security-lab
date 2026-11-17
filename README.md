@@ -10,3 +10,5 @@ A hands-on AWS security lab focused on learning IAM and S3 access control throug
 - Restricted S3 access to specific object prefixes using the `s3:prefix` condition and prefix-scoped object permissions.
 - Tested implicit deny by attempting S3 operations that were not granted by any IAM policy.
 - Tested explicit deny and verified that an explicit `Deny` overrides an existing `Allow`.
+
+Testing that documentation-check is excluded when only README changes.
