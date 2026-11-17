@@ -26,3 +26,10 @@ create-report:
     paths:
       - reports/learning-report.txt
     expire_in: 1 week
+
+main-branch-check:
+  stage: test
+  script:
+    - echo "This job runs only on the main branch!"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
