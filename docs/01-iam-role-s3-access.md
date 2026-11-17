@@ -72,6 +72,8 @@ Result: **Denied**
 
 The operation was denied because the IAM role did not have the `s3:DeleteObject` permission.
 
+This change tests GitLab documentation change detection.
+
 ## What I Learned
 
 - EC2 instances can use IAM roles to access AWS services without storing long-term IAM user access keys on the instance.
