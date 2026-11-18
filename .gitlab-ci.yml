@@ -1,6 +1,7 @@
 stages:
   - test
   - post-test
+  - deploy
 
 markdown-check:
   stage: test
@@ -85,6 +86,14 @@ needs-demo:
     - markdown-check
   script:
     - echo "I started after markdown-check completed!"
+
+deploy-development:
+  stage: deploy
+  script:
+    - echo "Deploying application to development environment..."
+    - echo "Development deployment completed successfully!"
+  environment:
+    name: development
     
 
 
