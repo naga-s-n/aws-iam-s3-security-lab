@@ -34,6 +34,14 @@ main-branch-check:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
 
+readme-check:
+  stage: test
+  script:
+    - echo "README file exists!"
+  rules:
+    - exists:
+        - "README.md"
+
 documentation-check:
   stage: test
   script:
