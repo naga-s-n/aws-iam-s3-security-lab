@@ -60,6 +60,12 @@ manual-check:
       when: manual
       allow_failure: true
 
+failure-test:
+  stage: test
+  script:
+    - echo "Testing failure handling..."
+    - exit 1
+
 failure-notification:
   stage: post-test
   script:
@@ -71,3 +77,5 @@ cleanup-job:
   script:
     - echo "Cleaning up temporary files..."
   when: always
+
+
