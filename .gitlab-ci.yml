@@ -1,5 +1,6 @@
 stages:
   - test
+  - post-test
 
 markdown-check:
   stage: test
@@ -58,3 +59,15 @@ manual-check:
     - if: '$CI_COMMIT_BRANCH == "main"'
       when: manual
       allow_failure: true
+
+failure-notification:
+  stage: post-test
+  script:
+    - echo "An earlier job has failed!"
+  when: on_failure
+
+cleanup-job:
+  stage: post-test
+  script:
+    - echo "Cleaning up temporary files..."
+  when: always
