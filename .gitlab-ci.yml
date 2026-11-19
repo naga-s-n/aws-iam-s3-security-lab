@@ -95,5 +95,12 @@ deploy-development:
   environment:
     name: development
     
-
+deploy-production:
+  stage: deploy
+  script:
+    - echo "Deploying application to production..."
+    - echo "Production deployment completed successfully!"
+  environment:
+    name: production
+  when: manual
 
