@@ -1,11 +1,16 @@
+.default-node-settings: &default_node_settings
+  image: node:22
+  before_script:
+    - echo "Preparing Node.js environment..."
+
 stages:
   - test
   - post-test
   - deploy
 
 markdown-check:
+  <<: *default_node_settings
   stage: test
-  image: node:22
   variables:
     npm_config_cache: "$CI_PROJECT_DIR/.npm"
   cache:
