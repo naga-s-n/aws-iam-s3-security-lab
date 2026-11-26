@@ -1,3 +1,6 @@
+include:
+  - local: 'ci-templates.yml'
+  
 .default-node-settings: &default_node_settings
   image: node:22
   before_script:
