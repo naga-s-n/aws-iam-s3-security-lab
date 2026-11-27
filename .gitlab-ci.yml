@@ -59,6 +59,7 @@ readme-check:
         - "README.md"
 
 documentation-check:
+  interruptible: true
   stage: test
   script:
     - echo "Documentation files have changed!"
