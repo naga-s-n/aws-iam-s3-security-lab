@@ -119,3 +119,29 @@ deploy-production:
     name: production
   when: manual
 
+
+deploy-to-s3:
+  stage: deploy
+  image:
+    name: public.ecr.aws/aws-cli/aws-cli:2.27.41
+    entrypoint: [""]
+  id_tokens:
+    GITLAB_OIDC_TOKEN:
+      aud: sts.amazonaws.com
+  script:
+    - >
+      aws_sts_output=$(aws sts assume-role-with-web-identity
+      --role-arn "$AWS_ROLE_ARN"
+      --role-session-name "GitLabRunner-${CI_PROJECT_ID}-${CI_PIPELINE_ID}"
+      --web-identity-token "$GITLAB_OIDC_TOKEN"
+      --duration-seconds 3600
+      --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]'
+      --output text)
+    - export $(printf "AWS_ACCESS_KEY_ID=%s AWS_SECRET_ACCESS_KEY=%s AWS_SESSION_TOKEN=%s" $aws_sts_output)
+    - aws sts get-caller-identity
+    - aws s3 cp website/ s3://gitlab-s3-cicd-learning-2026/ --recursive --region ap-south-1
+    - aws s3 ls s3://gitlab-s3-cicd-learning-2026/ --region ap-south-1
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+
