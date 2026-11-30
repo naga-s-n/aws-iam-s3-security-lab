@@ -140,6 +140,7 @@ deploy-to-s3:
     - export $(printf "AWS_ACCESS_KEY_ID=%s AWS_SECRET_ACCESS_KEY=%s AWS_SESSION_TOKEN=%s" $aws_sts_output)
     - aws sts get-caller-identity
     - aws s3 cp website/ s3://gitlab-s3-cicd-learning-2026/ --recursive --region ap-south-1
+    - aws s3 cp website-project2/ s3://gitlab-s3-cicd-learning-2026/project2/ --recursive --region ap-south-1
     - aws s3 ls s3://gitlab-s3-cicd-learning-2026/ --region ap-south-1
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
