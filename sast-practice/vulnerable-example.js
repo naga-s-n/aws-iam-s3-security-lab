@@ -1,8 +1,8 @@
 // SAST Learning Exercise
-// Intentionally insecure example for security scanning practice.
+// Secure example: avoid dynamically executing user input.
 
-function calculateExpression(userInput) {
-    return eval(userInput);
+function calculateExpression(firstNumber, secondNumber) {
+    return Number(firstNumber) + Number(secondNumber);
 }
 
-console.log(calculateExpression("2 + 3"));
+console.log(calculateExpression(2, 3));
