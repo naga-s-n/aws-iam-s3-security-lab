@@ -1,0 +1,148 @@
+include:
+  - local: 'ci-templates.yml'
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+
+.default-node-settings: &default_node_settings
+  image: node:22
+  before_script:
+    - echo "Preparing Node.js environment..."
+
+.default-report-settings:
+  image: alpine:3.20
+  before_script:
+    - echo "Preparing report environment..."
+
+stages:
+  - test
+  - post-test
+  - deploy
+
+markdown-check:
+  <<: *default_node_settings
+  stage: test
+  variables:
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  cache:
+    key: markdown-tools-cache
+    paths:
+      - .npm/
+    policy: pull-push
+  script:
+    - echo "Starting Markdown validation..."
+    - npx --yes markdownlint-cli2 "**/*.md" "#node_modules" "#.npm"
+    - echo "$LEARNING_MESSAGE"
+
+create-report:
+  extends: .default-report-settings
+  stage: test
+  script:
+    - mkdir -p reports
+    - echo "My first GitLab CI artifact!" > reports/learning-report.txt
+    - echo "Report generated successfully."
+  artifacts:
+    paths:
+      - reports/learning-report.txt
+    expire_in: 1 week
+
+main-branch-check:
+  stage: test
+  script:
+    - echo "This job runs only on the main branch!"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+readme-check:
+  stage: test
+  script:
+    - echo "README file exists!"
+  rules:
+    - exists:
+        - "README.md"
+
+documentation-check:
+  interruptible: true
+  stage: test
+  script:
+    - echo "Documentation files have changed!"
+  rules:
+    - changes:
+        - "docs/**/*"
+
+manual-check:
+  stage: test
+  script:
+    - echo "Manual job executed successfully!"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
+      allow_failure: true
+
+slow-test:
+  stage: test
+  script:
+    - echo "Slow test started..."
+    - sleep 30
+    - echo "Slow test completed!"
+
+failure-notification:
+  stage: post-test
+  script:
+    - echo "An earlier job has failed!"
+  when: on_failure
+
+cleanup-job:
+  stage: post-test
+  script:
+    - echo "Cleaning up temporary files..."
+  when: always
+
+needs-demo:
+  stage: post-test
+  needs:
+    - markdown-check
+  script:
+    - echo "I started after markdown-check completed!"
+
+deploy-development:
+  stage: deploy
+  script:
+    - echo "Deploying application to development environment..."
+    - echo "Development deployment completed successfully!"
+  environment:
+    name: development
+
+deploy-production:
+  stage: deploy
+  script:
+    - echo "Deploying application to production..."
+    - echo "Production deployment completed successfully!"
+  environment:
+    name: production
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  when: manual
+
+deploy-to-s3:
+  stage: deploy
+  image:
+    name: public.ecr.aws/aws-cli/aws-cli:2.27.41
+    entrypoint: [""]
+  id_tokens:
+    GITLAB_OIDC_TOKEN:
+      aud: sts.amazonaws.com
+  script:
+    - >
+      aws_sts_output=$(aws sts assume-role-with-web-identity
+      --role-arn "$AWS_ROLE_ARN"
+      --role-session-name "GitLabRunner-${CI_PROJECT_ID}-${CI_PIPELINE_ID}"
+      --web-identity-token "$GITLAB_OIDC_TOKEN"
+      --duration-seconds 3600
+      --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]'
+      --output text)
+    - export $(printf "AWS_ACCESS_KEY_ID=%s AWS_SECRET_ACCESS_KEY=%s AWS_SESSION_TOKEN=%s" $aws_sts_output)
+    - aws sts get-caller-identity
+    - aws s3 cp website/ s3://gitlab-s3-cicd-learning-2026/ --recursive --region ap-south-1
+    - aws s3 cp website-project2/ s3://gitlab-s3-cicd-learning-2026/project2/ --recursive --region ap-south-1
+    - aws s3 ls s3://gitlab-s3-cicd-learning-2026/ --region ap-south-1
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'

@@ -1,0 +1,4 @@
+included-check:
+  stage: test
+  script:
+    - echo "Hello from the included CI/CD configuration!"
