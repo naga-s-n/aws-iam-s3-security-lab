@@ -1,5 +1,6 @@
 include:
   - local: 'ci-templates.yml'
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
   
 .default-node-settings: &default_node_settings
   image: node:22
