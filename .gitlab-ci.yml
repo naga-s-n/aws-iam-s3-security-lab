@@ -147,3 +147,11 @@ deploy-to-s3:
     - aws s3 ls s3://gitlab-s3-cicd-learning-2026/ --region ap-south-1
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
+
+dependency-audit:
+  stage: test
+  image: node:22
+  script:
+    - cd dependency-scanning-practice
+    - npm ci
+    - npm audit --audit-level=high
